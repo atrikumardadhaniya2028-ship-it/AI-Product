@@ -110,7 +110,7 @@ revoke execute on function public.add_credits(uuid, int), public.use_credit(uuid
 grant execute on function public.add_credits(uuid, int), public.use_credit(uuid) to service_role;
 
 -- ───────── Pro: called by the Razorpay webhook (server only) ─────────
--- pro_until = greatest(now(), pro_until) + 30 days, in one statement so repeat payments stack correctly.
+-- pro_until = greatest(now(), pro_until) + days, in one statement so repeat payments stack correctly.
 create or replace function public.extend_pro(uid uuid, days int default 30)
 returns timestamptz language sql security definer set search_path = '' as $$
   update public.profiles
@@ -133,14 +133,14 @@ create policy "own profile read" on public.profiles for select to authenticated 
 drop policy if exists "own profile update" on public.profiles;
 create policy "own profile update" on public.profiles for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
 
--- Users may edit their own business details, but never plan, pro_until or invoice_seq.
+-- Users may edit their own business details, but never plan, pro_until, invoice_seq or invoice_credits.
 revoke update on public.profiles from anon, authenticated;
 grant update (business_name, owner_name, phone, address, gstin, upi_id, upi_name, bank, logo_url, accent_color,
               template, business_type, custom_fields, std_fields, default_terms, onboarding_step, onboarded_at)
   on public.profiles to authenticated;
 
 -- Invoices: users read/update/delete their own. New invoices are created only by /api/invoices
--- (service role) after the quota check, so there is no insert policy.
+-- (service role) after the plan check, so there is no insert policy.
 drop policy if exists "own invoices read" on public.invoices;
 create policy "own invoices read" on public.invoices for select to authenticated using (user_id = auth.uid());
 drop policy if exists "own invoices update" on public.invoices;
