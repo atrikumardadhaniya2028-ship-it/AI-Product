@@ -90,6 +90,18 @@ $$;
 revoke execute on function public.next_invoice_number(uuid) from public, anon, authenticated;
 grant execute on function public.next_invoice_number(uuid) to service_role;
 
+-- ───────── Pro: called by the Razorpay webhook (server only) ─────────
+-- pro_until = greatest(now(), pro_until) + 30 days, in one statement so repeat payments stack correctly.
+create or replace function public.extend_pro(uid uuid, days int default 30)
+returns timestamptz language sql security definer set search_path = '' as $$
+  update public.profiles
+     set plan = 'pro', pro_until = greatest(now(), coalesce(pro_until, now())) + make_interval(days => days)
+   where id = uid
+  returning pro_until;
+$$;
+revoke execute on function public.extend_pro(uuid, int) from public, anon, authenticated;
+grant execute on function public.extend_pro(uuid, int) to service_role;
+
 -- ───────── row level security ─────────
 alter table public.profiles  enable row level security;
 alter table public.invoices  enable row level security;

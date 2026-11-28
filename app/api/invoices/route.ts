@@ -39,3 +39,12 @@ export async function POST(req: Request) {
   }
   return Response.json({ id: data.id, number, first: number === 1 });
 }
+
+/** The signed-in user's plan and how many free invoices are left, for the upgrade card. */
+export async function GET() {
+  const supabase = await supabaseServer();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return Response.json({ error: "Please sign in again." }, { status: 401 });
+  const [q, { data: p }] = await Promise.all([quota(user.id), supabase.from("profiles").select("pro_until").eq("id", user.id).single()]);
+  return Response.json({ ...q, pro_until: p?.pro_until ?? null });
+}
