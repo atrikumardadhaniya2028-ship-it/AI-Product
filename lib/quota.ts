@@ -46,3 +46,34 @@ export async function refundCredit(userId: string) {
   const { error } = await supabaseAdmin().rpc("add_credits", { uid: userId, n: 1 });
   if (error) console.error("refund credit:", error.message);
 }
+
+/**
+ * Apply a paid Razorpay payment link: pack credits or Pro days. Idempotent on the link id, so the
+ * return-from-checkout check and the webhook can both call it and it only counts once.
+ */
+export async function applyPaidLink(link: { id: string; status?: string; amount_paid?: number; currency?: string; notes?: { user_id?: string; plan?: string } }): Promise<"ok" | "duplicate" | "invalid" | "error"> {
+  const userId = link.notes?.user_id;
+  const planId = (link.notes?.plan && link.notes.plan in PLANS ? link.notes.plan : "monthly") as PlanId;
+  const plan = PLANS[planId];
+  if (!userId || link.currency !== "INR" || (link.amount_paid ?? 0) < plan.paise) {
+    console.error("applyPaidLink: invalid", link.id, userId, link.amount_paid, link.currency);
+    return "invalid";
+  }
+  const db = supabaseAdmin();
+  const eventId = `link_${link.id}`;
+  const { error: insErr } = await db.from("payments").insert({ event_id: eventId, user_id: userId, amount: (link.amount_paid ?? 0) / 100 });
+  if (insErr?.code === "23505") return "duplicate";
+  if (insErr) {
+    console.error("applyPaidLink: record payment:", insErr.message);
+    return "error";
+  }
+  const { error } = plan.credits
+    ? await db.rpc("add_credits", { uid: userId, n: plan.credits })
+    : await db.rpc("extend_pro", { uid: userId, days: plan.days });
+  if (error) {
+    console.error(`applyPaidLink: apply ${planId}:`, error.message);
+    await db.from("payments").delete().eq("event_id", eventId); // allow a retry
+    return "error";
+  }
+  return "ok";
+}

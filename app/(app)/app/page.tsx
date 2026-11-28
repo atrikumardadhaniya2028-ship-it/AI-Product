@@ -39,9 +39,10 @@ export default function NewInvoice() {
     const upgrade = params.get("upgrade");
     if (upgrade) history.replaceState(null, "", "/app");
     if (upgrade === "error") setNotice({ kind: "error", text: "Couldn't start the payment. Try again in a minute." });
-    if (upgrade === "done" && params.get("razorpay_payment_link_status") !== "paid") setNotice({ kind: "error", text: "The payment wasn't completed. You haven't been charged." });
-    if (upgrade === "done" && params.get("razorpay_payment_link_status") === "paid") {
-      setNotice({ kind: "wait", text: "Payment received. Updating your plan…" });
+    const status = params.get("razorpay_payment_link_status");
+    if (upgrade === "done" && status !== "paid" && status !== "unknown") setNotice({ kind: "error", text: "The payment wasn't completed. You haven't been charged." });
+    if (upgrade === "done" && (status === "paid" || status === "unknown")) {
+      setNotice({ kind: "wait", text: status === "paid" ? "Payment received. Updating your plan…" : "Checking your payment…" });
       let tries = 0;
       const t = setInterval(async () => {
         const j = await loadQuota();
