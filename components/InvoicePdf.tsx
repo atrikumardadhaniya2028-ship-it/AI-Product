@@ -61,7 +61,7 @@ export default function InvoicePdf({ biz, inv, logo, qr }: { biz: SheetBiz; inv:
   const Logo = logo ? <Image src={logo} style={{ height: small ? 32 : 42, maxWidth: 130, objectFit: "contain" }} /> : null;
 
   return (
-    <Document title={`${no} ${inv.customer ?? ""}`.trim()} author={biz.business_name ?? undefined} creator="VoiceBill">
+    <Document title={`${no} ${inv.customer ?? ""}`.trim()} author={biz.business_name ?? undefined} creator="Dynex">
       <Page size="A4" style={s.page}>
         {t === "bold" ? (
           <View style={[s.row, { backgroundColor: accent, color: on, padding: pad, paddingBottom: pad - 8 }]}>

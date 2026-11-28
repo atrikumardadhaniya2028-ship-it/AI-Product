@@ -3,8 +3,8 @@ import Link from "next/link";
 import Logo from "@/components/Logo";
 
 export const metadata: Metadata = {
-  title: "Privacy | VoiceBill",
-  description: "What VoiceBill collects, why, and how to ask us to delete your data.",
+  title: "Privacy | Dynex",
+  description: "What Dynex collects, why, and how to ask us to delete your data.",
   alternates: { canonical: "/privacy" },
 };
 

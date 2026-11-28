@@ -19,7 +19,7 @@ const jsonLd = [
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: "VoiceBill",
+    name: "Dynex",
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
     description: "Turn a voice note or text in English, Hindi or Hinglish into a branded PDF invoice with a UPI QR.",
@@ -151,7 +151,7 @@ export default function Home() {
           </nav>
         </div>
         <p className="mt-6">We use Microsoft Clarity to understand how the site is used. It records anonymised sessions.</p>
-        <p className="mt-2">© {new Date().getFullYear()} VoiceBill</p>
+        <p className="mt-2">© {new Date().getFullYear()} Dynex</p>
       </footer>
     </>
   );

@@ -5,15 +5,15 @@ export default function ChatMockup() {
     <figure className="relative mx-auto w-full max-w-[320px]">
       <figcaption className="sr-only">
         Example: a tutor sends the Hinglish voice note &ldquo;Sharma ko March ke 8 sessions ka bill, 500 per
-        session&rdquo;. VoiceBill shows the transcript, asks to confirm ₹500 per session, and returns a PDF invoice
+        session&rdquo;. Dynex shows the transcript, asks to confirm ₹500 per session, and returns a PDF invoice
         INV-0001 for Sharma totalling ₹4,000.
       </figcaption>
       <div aria-hidden className="rounded-[2.5rem] border-[10px] border-ink bg-ink shadow-2xl shadow-ink/30">
         <div className="overflow-hidden rounded-[1.8rem] bg-chat">
           <div className="flex items-center gap-3 bg-brand-dark px-4 pb-3 pt-5 text-white">
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-white/15 text-xs font-bold">VB</span>
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-white/15 text-xs font-bold">D</span>
             <div className="leading-tight">
-              <p className="text-sm font-semibold">VoiceBill</p>
+              <p className="text-sm font-semibold">Dynex</p>
               <p className="text-[11px] text-white/70">new invoice</p>
             </div>
           </div>

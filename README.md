@@ -1,4 +1,4 @@
-# VoiceBill
+# Dynex
 
 Voice note or text → branded PDF invoice, for Indian freelancers, tutors, photographers and small shops.
 

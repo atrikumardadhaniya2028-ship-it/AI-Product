@@ -6,7 +6,7 @@ export default function Logo({ className = "" }: { className?: string }) {
           <path d="M12 3v12M8 7v4M16 7v4M4 9v0M20 9v0M8 21h8" />
         </svg>
       </span>
-      VoiceBill
+      Dynex
     </span>
   );
 }

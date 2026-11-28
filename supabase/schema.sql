@@ -1,4 +1,4 @@
--- VoiceBill schema. Paste into Supabase → SQL Editor → Run. Safe to re-run.
+-- Dynex schema. Paste into Supabase → SQL Editor → Run. Safe to re-run.
 
 -- ───────── profiles ─────────
 create table if not exists public.profiles (

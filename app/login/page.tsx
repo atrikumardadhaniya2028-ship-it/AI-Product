@@ -4,7 +4,7 @@ import GoogleButton from "@/components/GoogleButton";
 import Clarity from "@/components/Clarity";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Sign in | VoiceBill", alternates: { canonical: "/login" }, robots: { index: false, follow: true } };
+export const metadata: Metadata = { title: "Sign in | Dynex", alternates: { canonical: "/login" }, robots: { index: false, follow: true } };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;

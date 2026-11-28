@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "VoiceBill",
-    short_name: "VoiceBill",
+    name: "Dynex",
+    short_name: "Dynex",
     description: "Turn a voice note into a PDF invoice.",
     start_url: "/app",
     display: "standalone",
