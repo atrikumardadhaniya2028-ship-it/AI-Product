@@ -1,7 +1,8 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { supabaseAdmin } from "@/lib/supabase";
+import { PLANS, type PlanId } from "@/lib/quota";
 
-/** Razorpay calls this when a payment link is paid. Verified, idempotent, then grants 30 days of Pro. */
+/** Razorpay calls this when a payment link is paid. Verified, idempotent, then adds pack credits or Pro days. */
 export async function POST(req: Request) {
   const raw = await req.text(); // the signature is over the exact raw body
   const sig = req.headers.get("x-razorpay-signature") ?? "";
@@ -18,7 +19,7 @@ export async function POST(req: Request) {
 
   const event = JSON.parse(raw) as {
     event?: string;
-    payload?: { payment_link?: { entity?: { id?: string; notes?: { user_id?: string }; amount_paid?: number; currency?: string } } };
+    payload?: { payment_link?: { entity?: { id?: string; notes?: { user_id?: string; plan?: string }; amount_paid?: number; currency?: string } } };
   };
   if (event.event !== "payment_link.paid") return new Response("ignored", { status: 200 });
 
@@ -29,7 +30,9 @@ export async function POST(req: Request) {
     console.error("webhook: paid link without user_id", link?.id);
     return new Response("missing user", { status: 200 }); // nothing to retry
   }
-  if (link.currency !== "INR" || (link.amount_paid ?? 0) < 9900) {
+  const planId = (link.notes?.plan && link.notes.plan in PLANS ? link.notes.plan : "monthly") as PlanId;
+  const plan = PLANS[planId];
+  if (link.currency !== "INR" || (link.amount_paid ?? 0) < plan.paise) {
     console.error("webhook: unexpected amount", link.id, link.amount_paid, link.currency);
     return new Response("unexpected amount", { status: 200 });
   }
@@ -42,9 +45,11 @@ export async function POST(req: Request) {
     console.error("webhook: record payment:", insErr.message);
     return new Response("db error", { status: 500 }); // Razorpay retries
   }
-  const { error } = await db.rpc("extend_pro", { uid: userId, days: 30 });
+  const { error } = plan.credits
+    ? await db.rpc("add_credits", { uid: userId, n: plan.credits })
+    : await db.rpc("extend_pro", { uid: userId, days: plan.days });
   if (error) {
-    console.error("webhook: extend_pro:", error.message);
+    console.error(`webhook: apply ${planId}:`, error.message);
     await db.from("payments").delete().eq("event_id", eventId); // let the retry try again
     return new Response("db error", { status: 500 });
   }

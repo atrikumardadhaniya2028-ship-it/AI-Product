@@ -17,7 +17,7 @@ export async function POST(req: Request) {
   if (text.length > 1000) return Response.json({ error: "That's too long. Keep it under 1000 characters." }, { status: 400 });
 
   const q = await quota(user.id);
-  if (!q.ok) return Response.json({ error: "You've used your free invoices.", quota: q }, { status: 402 });
+  if (!q.ok) return Response.json({ error: "You've used this month's free invoices.", quota: q }, { status: 402 });
   if (!(await allowCall(user.id, "extract"))) return Response.json({ error: "Too many tries. Wait a minute and try again." }, { status: 429 });
 
   const { data: profile } = await supabase.from("profiles").select("custom_fields, std_fields, business_type").eq("id", user.id).single();

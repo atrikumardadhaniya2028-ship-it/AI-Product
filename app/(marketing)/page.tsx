@@ -12,6 +12,13 @@ const steps = [
   { t: "Share the PDF", d: "A branded PDF with a UPI QR for the exact amount, ready to send on WhatsApp." },
 ];
 
+const plans = [
+  { name: "Free", price: "₹0", per: "", desc: "5 invoices every month. Voice or text, your logo and UPI QR.", best: false },
+  { name: "Pack", price: "₹49", per: "once", desc: "15 invoices that never expire. Good for a few invoices a month.", best: false },
+  { name: "Pro", price: "₹99", per: "/ 30 days", desc: "Unlimited invoices. For tutors and shops billing every month.", best: false },
+  { name: "Pro yearly", price: "₹799", per: "/ year", desc: "Unlimited invoices for 12 months. About 2 months free.", best: true },
+];
+
 const who = ["Tutors", "Photographers", "Freelancers", "Small shops"];
 
 
@@ -23,7 +30,12 @@ const jsonLd = [
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
     description: "Turn a voice note or text in English, Hindi or Hinglish into a branded PDF invoice with a UPI QR.",
-    offers: { "@type": "Offer", price: "99", priceCurrency: "INR" },
+    offers: [
+      { "@type": "Offer", name: "Free", price: "0", priceCurrency: "INR", description: "5 invoices every month" },
+      { "@type": "Offer", name: "Invoice pack", price: "49", priceCurrency: "INR", description: "15 invoices that never expire" },
+      { "@type": "Offer", name: "Pro monthly", price: "99", priceCurrency: "INR", description: "Unlimited invoices for 30 days" },
+      { "@type": "Offer", name: "Pro yearly", price: "799", priceCurrency: "INR", description: "Unlimited invoices for 365 days" },
+    ],
   },
   {
     "@context": "https://schema.org",
@@ -71,7 +83,7 @@ export default function Home() {
                 Get updates
               </a>
             </div>
-            <p className="mt-4 text-sm text-ink/60">First 5 invoices free. No card needed.</p>
+            <p className="mt-4 text-sm text-ink/60">5 free invoices every month. No card needed.</p>
           </div>
           <ChatMockup />
         </section>
@@ -92,27 +104,24 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="py-16">
+        <section id="pricing" className="py-16">
           <div className="mx-auto max-w-5xl px-5">
             <h2 className="text-3xl font-extrabold tracking-tight">Pricing</h2>
-            <div className="mt-8 max-w-md rounded-3xl bg-ink p-8 text-white shadow-xl shadow-ink/20">
-              <p className="text-sm font-semibold uppercase tracking-wider text-saffron">Simple</p>
-              <p className="mt-3 text-2xl font-bold leading-snug">First 5 invoices free. Then ₹99/month.</p>
-              <ul className="mt-6 space-y-2.5 text-white/80">
-                {["Voice or text input", "Your logo, colour and template", "Up to 5 custom fields", "UPI QR with the exact amount"].map((f) => (
-                  <li key={f} className="flex gap-2.5">
-                    <span aria-hidden className="text-saffron">✓</span>
-                    {f}
-                  </li>
-                ))}
-              </ul>
-              <CtaLink
-                href="/login"
-                className="mt-8 block rounded-full bg-white py-4 text-center font-semibold text-ink transition hover:bg-cream active:scale-[0.98]"
-              >
-                Start free
-              </CtaLink>
-            </div>
+            <p className="mt-2 text-ink/70">Start free. Pay only when you need more. No auto-renewal.</p>
+            <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {plans.map((p) => (
+                <li key={p.name} className={`flex flex-col rounded-3xl p-6 ${p.best ? "bg-ink text-white shadow-xl shadow-ink/20" : "bg-white shadow-sm ring-1 ring-ink/5"}`}>
+                  <p className={`text-sm font-semibold uppercase tracking-wider ${p.best ? "text-saffron" : "text-brand"}`}>{p.name}</p>
+                  <p className="mt-3"><span className="text-3xl font-extrabold">{p.price}</span><span className={p.best ? "text-white/60" : "text-ink/55"}> {p.per}</span></p>
+                  <p className={`mt-2 text-sm leading-relaxed ${p.best ? "text-white/75" : "text-ink/65"}`}>{p.desc}</p>
+                  {p.best && <p className="mt-3 w-fit rounded-full bg-saffron px-2.5 py-0.5 text-xs font-bold text-ink">Best value</p>}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-5 text-sm text-ink/60">Free invoices carry a small &quot;Made with Dynex&quot; line at the bottom. Paid invoices don&apos;t.</p>
+            <CtaLink href="/login" className="mt-6 inline-block rounded-full bg-ink px-7 py-4 font-semibold text-white shadow-lg shadow-ink/20 transition hover:bg-ink/90 active:scale-[0.98]">
+              Start free
+            </CtaLink>
           </div>
         </section>
 

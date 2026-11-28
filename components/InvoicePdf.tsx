@@ -1,6 +1,6 @@
 import { Document, Font, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { SheetBiz, SheetInvoice } from "@/components/InvoiceSheet";
-import { amountInWords, formatDate, formatINR, invoiceNo, invoiceTotal, lineTotal } from "@/lib/money";
+import { amountInWords, badgeText, formatDate, formatINR, invoiceNo, invoiceTotal, lineTotal } from "@/lib/money";
 import { textOn } from "@/lib/color";
 
 let registered = false;
@@ -139,6 +139,7 @@ export default function InvoicePdf({ biz, inv, logo, qr }: { biz: SheetBiz; inv:
             </View>
           )}
         </View>
+        {inv.show_badge ? <Text fixed style={{ position: "absolute", bottom: 12, left: 0, right: 0, textAlign: "center", fontSize: fs - 2, color: "#9ca3af" }}>{badgeText()}</Text> : null}
       </Page>
     </Document>
   );

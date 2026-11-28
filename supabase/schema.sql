@@ -90,6 +90,25 @@ $$;
 revoke execute on function public.next_invoice_number(uuid) from public, anon, authenticated;
 grant execute on function public.next_invoice_number(uuid) to service_role;
 
+-- ───────── plans: credits (invoice packs) and the free-invoice footer ─────────
+alter table public.profiles add column if not exists invoice_credits int not null default 0 check (invoice_credits >= 0);
+alter table public.invoices add column if not exists show_badge boolean not null default false; -- "Made with Dynex" on free invoices
+
+create or replace function public.add_credits(uid uuid, n int)
+returns int language sql security definer set search_path = '' as $$
+  update public.profiles set invoice_credits = invoice_credits + n where id = uid returning invoice_credits;
+$$;
+
+-- Uses one pack credit if there is one. Returns false when the balance is 0.
+create or replace function public.use_credit(uid uuid)
+returns boolean language plpgsql security definer set search_path = '' as $$
+begin
+  update public.profiles set invoice_credits = invoice_credits - 1 where id = uid and invoice_credits > 0;
+  return found;
+end $$;
+revoke execute on function public.add_credits(uuid, int), public.use_credit(uuid) from public, anon, authenticated;
+grant execute on function public.add_credits(uuid, int), public.use_credit(uuid) to service_role;
+
 -- ───────── Pro: called by the Razorpay webhook (server only) ─────────
 -- pro_until = greatest(now(), pro_until) + 30 days, in one statement so repeat payments stack correctly.
 create or replace function public.extend_pro(uid uuid, days int default 30)

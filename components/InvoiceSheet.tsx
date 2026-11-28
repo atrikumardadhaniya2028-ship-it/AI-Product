@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import type { Profile } from "@/lib/supabase";
-import { amountInWords, formatDate, formatINR, invoiceNo, invoiceTotal, lineTotal } from "@/lib/money";
+import { amountInWords, badgeText, formatDate, formatINR, invoiceNo, invoiceTotal, lineTotal } from "@/lib/money";
 import { upiLink } from "@/lib/upi";
 import { textOn } from "@/lib/color";
 
@@ -18,6 +18,7 @@ export type SheetInvoice = {
   due_date: string | null;
   notes: string | null;
   payment_mode: string | null;
+  show_badge?: boolean;
 };
 
 const W = 595; // A4 width in points; the PDF in step 5 uses the same layout
@@ -163,6 +164,7 @@ export default function InvoiceSheet({ biz, inv }: { biz: SheetBiz; inv: SheetIn
           </div>
         )}
       </div>
+      {inv.show_badge && <div style={{ textAlign: "center", fontSize: fs - 2, color: "#9ca3af", padding: `0 ${pad}px 14px`, marginTop: -pad + 14 }}>{badgeText()}</div>}
     </div>
   );
 }

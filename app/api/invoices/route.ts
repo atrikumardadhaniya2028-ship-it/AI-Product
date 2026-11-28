@@ -1,7 +1,7 @@
 import { supabaseAdmin, supabaseServer, type Profile } from "@/lib/supabase";
 import { InvoiceBody, missingFields } from "@/lib/extract";
 import { invoiceTotal } from "@/lib/money";
-import { quota } from "@/lib/quota";
+import { claimInvoiceSlot, quota, refundCredit } from "@/lib/quota";
 
 export async function POST(req: Request) {
   const supabase = await supabaseServer();
@@ -18,23 +18,26 @@ export async function POST(req: Request) {
   const missing = missingFields({ custom_fields: fields }, { ...inv, missing: [] });
   if (missing.length) return Response.json({ error: `Still needed: ${missing.join(", ")}` }, { status: 400 });
 
-  const q = await quota(user.id);
-  if (!q.ok) return Response.json({ error: "You've used your free invoices.", quota: q }, { status: 402 });
+  const slot = await claimInvoiceSlot(user.id);
+  if (!slot.ok) return Response.json({ error: "You've used this month's free invoices.", quota: await quota(user.id) }, { status: 402 });
+  const refund = () => slot.usedCredit && refundCredit(user.id);
 
   const db = supabaseAdmin();
   const { data: number, error: numErr } = await db.rpc("next_invoice_number", { uid: user.id });
   if (numErr || typeof number !== "number") {
     console.error("next_invoice_number:", numErr?.message);
+    await refund();
     return Response.json({ error: "Couldn't save the invoice. Try again." }, { status: 500 });
   }
   const raw = typeof json?.raw_input === "string" ? json.raw_input.slice(0, 1000) : null;
   const { data, error } = await db
     .from("invoices")
-    .insert({ user_id: user.id, number, ...inv, total: invoiceTotal(inv.items), raw_input: raw })
+    .insert({ user_id: user.id, number, ...inv, total: invoiceTotal(inv.items), raw_input: raw, show_badge: slot.badge })
     .select("id")
     .single();
   if (error) {
     console.error("insert invoice:", error.message);
+    await refund();
     return Response.json({ error: "Couldn't save the invoice. Try again." }, { status: 500 });
   }
   return Response.json({ id: data.id, number, first: number === 1 });
@@ -45,6 +48,5 @@ export async function GET() {
   const supabase = await supabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return Response.json({ error: "Please sign in again." }, { status: 401 });
-  const [q, { data: p }] = await Promise.all([quota(user.id), supabase.from("profiles").select("pro_until").eq("id", user.id).single()]);
-  return Response.json({ ...q, pro_until: p?.pro_until ?? null });
+  return Response.json(await quota(user.id));
 }

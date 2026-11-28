@@ -41,12 +41,12 @@ export default function NewInvoice() {
     if (upgrade === "error") setNotice({ kind: "error", text: "Couldn't start the payment. Try again in a minute." });
     if (upgrade === "done" && params.get("razorpay_payment_link_status") !== "paid") setNotice({ kind: "error", text: "The payment wasn't completed. You haven't been charged." });
     if (upgrade === "done" && params.get("razorpay_payment_link_status") === "paid") {
-      setNotice({ kind: "wait", text: "Payment received. Switching on Pro…" });
+      setNotice({ kind: "wait", text: "Payment received. Updating your plan…" });
       let tries = 0;
       const t = setInterval(async () => {
         const j = await loadQuota();
-        if (j?.pro) { clearInterval(t); setNotice({ kind: "ok", text: "You're on Pro. Thanks!" }); }
-        else if (++tries >= 15) { clearInterval(t); setNotice({ kind: "error", text: "Payment received, but Pro hasn't switched on yet. Refresh in a minute, or email us if it doesn't." }); }
+        if (j && j.ok && (j.pro || j.credits > 0)) { clearInterval(t); setNotice({ kind: "ok", text: j.pro ? "You're on Pro. Thanks!" : `Done: you have ${j.credits} invoice credits. Thanks!` }); }
+        else if (++tries >= 15) { clearInterval(t); setNotice({ kind: "error", text: "Payment received, but it hasn't shown up yet. Refresh in a minute, or email us if it doesn't." }); }
       }, 2000);
       return () => clearInterval(t);
     }

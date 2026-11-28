@@ -1,8 +1,7 @@
 import { supabaseServer } from "@/lib/supabase";
+import { PLANS, type PlanId } from "@/lib/quota";
 
-const PRICE_PAISE = 9900; // ₹99
-
-/** Starts an upgrade: creates a Razorpay Payment Link tied to this user, then sends them to it. */
+/** Starts a purchase (pack, monthly or yearly): creates a Razorpay Payment Link tied to this user, then sends them to it. */
 export async function POST(req: Request) {
   const site = process.env.NEXT_PUBLIC_SITE_URL || new URL(req.url).origin;
   const back = (q: string) => Response.redirect(`${site}/app?${q}`, 303);
@@ -11,21 +10,26 @@ export async function POST(req: Request) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return Response.redirect(`${site}/login`, 303);
 
+  const form = await req.formData().catch(() => null);
+  const planId = String(form?.get("plan") ?? "monthly") as PlanId;
+  const plan = PLANS[planId];
+  if (!plan) return back("upgrade=error");
+
   const auth = Buffer.from(`${process.env.RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`).toString("base64");
   try {
     const res = await fetch("https://api.razorpay.com/v1/payment_links", {
       method: "POST",
       headers: { authorization: `Basic ${auth}`, "content-type": "application/json" },
       body: JSON.stringify({
-        amount: PRICE_PAISE,
+        amount: plan.paise,
         currency: "INR",
-        description: "Dynex Pro: 30 days of unlimited invoices",
-        reference_id: `pro_${user.id.slice(0, 8)}_${Date.now()}`,
+        description: `Dynex: ${plan.label}`,
+        reference_id: `${planId}_${user.id.slice(0, 8)}_${Date.now()}`,
         expire_by: Math.floor(Date.now() / 1000) + 30 * 60, // link works for 30 minutes
         customer: user.email ? { email: user.email } : undefined,
         notify: { sms: false, email: false },
         reminder_enable: false,
-        notes: { user_id: user.id },
+        notes: { user_id: user.id, plan: planId },
         callback_url: `${site}/app?upgrade=done`,
         callback_method: "get",
       }),

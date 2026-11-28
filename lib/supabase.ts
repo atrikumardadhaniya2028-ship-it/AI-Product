@@ -26,6 +26,7 @@ export type Profile = {
   plan: string;
   pro_until: string | null;
   invoice_seq: number;
+  invoice_credits: number;
 };
 
 /** Business name plus a way to get paid: the minimum to make an invoice. */

@@ -20,7 +20,7 @@ export async function POST(req: Request) {
   if (!/^(audio|video)\//.test(audio.type)) return Response.json({ error: "Unsupported audio format." }, { status: 400 });
 
   const q = await quota(user.id);
-  if (!q.ok) return Response.json({ error: "You've used your free invoices.", quota: q }, { status: 402 });
+  if (!q.ok) return Response.json({ error: "You've used this month's free invoices.", quota: q }, { status: 402 });
   if (!(await allowCall(user.id, "transcribe"))) return Response.json({ error: "Too many tries. Wait a minute and try again." }, { status: 429 });
 
   const ext = audio.type.includes("mp4") ? "mp4" : audio.type.includes("ogg") ? "ogg" : "webm";

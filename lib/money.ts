@@ -53,3 +53,10 @@ export function amountInWords(amount: number) {
   const rupees = Math.floor(Math.round(amount * 100) / 100);
   return `Rupees ${words(rupees)}${paise ? ` and ${upTo99(paise)} Paise` : ""} Only`;
 }
+
+/** Footer line on free-plan invoices. */
+export function badgeText() {
+  const site = process.env.NEXT_PUBLIC_SITE_URL;
+  const host = site && !site.includes("localhost") ? new URL(site).host.replace(/^www\./, "") : null;
+  return host ? `Made with Dynex · ${host}` : "Made with Dynex";
+}
