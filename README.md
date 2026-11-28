@@ -106,7 +106,7 @@ Either way: Sitemaps → submit `sitemap.xml`, then URL Inspection → your home
 
 ## Changing the name later
 
-The name appears in `components/Logo.tsx`, `app/layout.tsx` (title, site name), `app/manifest.ts`, `app/(marketing)/page.tsx` (JSON-LD, footer, pricing note), `app/(marketing)/privacy/page.tsx`, `app/login/page.tsx`, `app/(app)/layout.tsx`, `components/ChatMockup.tsx`, `components/InvoicePdf.tsx` (PDF creator), `components/UpgradeCard.tsx`, `lib/money.ts` (`badgeText`), `app/api/pay/route.ts` (payment description), `public/og.png` and the Google OAuth consent screen. Search the repo for the current name to catch them all.
+The name appears in `components/Logo.tsx`, `app/layout.tsx` (title, site name), `app/manifest.ts`, `app/(marketing)/page.tsx` (JSON-LD, footer, pricing note), `app/(marketing)/privacy/page.tsx`, `app/login/page.tsx`, `app/(app)/layout.tsx`, `components/ChatMockup.tsx`, `components/InvoicePdf.tsx` (PDF creator), `components/UpgradeCard.tsx`, `lib/money.ts` (`badgeText`), `lib/quota.ts` (comments), `app/api/pay/route.ts` (payment description), `public/og.png` and the Google OAuth consent screen. Search the repo for the current name to catch them all.
 
 ## Not in v1
 
