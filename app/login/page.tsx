@@ -1,6 +1,10 @@
 import Link from "next/link";
 import Logo from "@/components/Logo";
 import GoogleButton from "@/components/GoogleButton";
+import Clarity from "@/components/Clarity";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Sign in | VoiceBill", alternates: { canonical: "/login" }, robots: { index: false, follow: true } };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
@@ -14,6 +18,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
       <p className="mt-8 text-xs text-ink/50">
         By continuing you agree to how we handle data in our <Link href="/privacy" className="underline">privacy policy</Link>.
       </p>
+      <Clarity />
     </main>
   );
 }

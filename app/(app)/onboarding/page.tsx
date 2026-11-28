@@ -10,6 +10,7 @@ import StepBrand from "@/components/onboarding/StepBrand";
 import StepFields, { validateFields } from "@/components/onboarding/StepFields";
 import StepPreview from "@/components/onboarding/StepPreview";
 import { patchFor, type Draft } from "@/components/onboarding/ui";
+import { track } from "@/components/Clarity";
 
 const LAST = 5;
 const OPTIONAL = new Set([0, 3, 4]);
@@ -79,7 +80,10 @@ export default function Onboarding() {
 
   async function finish() {
     // Full page load: the router may have cached the earlier "/app -> /onboarding" redirect.
-    if (await save({ onboarded_at: new Date().toISOString(), onboarding_step: LAST })) window.location.assign("/app");
+    if (await save({ onboarded_at: new Date().toISOString(), onboarding_step: LAST })) {
+      track("signup_complete");
+      window.location.assign("/app");
+    }
   }
 
   function onParsed(p: Parsed) {

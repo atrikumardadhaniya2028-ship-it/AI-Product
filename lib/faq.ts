@@ -10,7 +10,7 @@ export const faqs = [
   },
   {
     q: "Is my data safe?",
-    a: "Your business details and invoices can only be seen from your account. We don't sell your data. You can ask us to delete your account and invoices at any time.",
+    a: "Your invoices can only be seen from your account. We don't sell your data. You can ask us to delete your account and invoices at any time.",
   },
   {
     q: "Does it do GST?",

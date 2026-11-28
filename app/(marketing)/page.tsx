@@ -1,4 +1,6 @@
 import Link from "next/link";
+import CtaLink from "@/components/CtaLink";
+import WaitlistForm from "@/components/WaitlistForm";
 import ChatMockup from "@/components/ChatMockup";
 import Logo from "@/components/Logo";
 import { faqs } from "@/lib/faq";
@@ -13,10 +15,28 @@ const steps = [
 const who = ["Tutors", "Photographers", "Freelancers", "Small shops"];
 
 
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "VoiceBill",
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Web",
+    description: "Turn a voice note or text in English, Hindi or Hinglish into a branded PDF invoice with a UPI QR.",
+    offers: { "@type": "Offer", price: "99", priceCurrency: "INR" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  },
+];
+
 export default function Home() {
   const contact = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <header className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4">
         <Logo className="text-lg" />
         <Link href="/login" className="rounded-full px-4 py-2 text-sm font-semibold text-ink hover:bg-ink/5">
@@ -41,14 +61,14 @@ export default function Home() {
               For freelancers, tutors, photographers and small shops in India. Speak in English, Hindi or Hinglish.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <Link
+              <CtaLink
                 href="/login"
                 className="rounded-full bg-ink px-7 py-4 text-base font-semibold text-white shadow-lg shadow-ink/20 transition hover:bg-ink/90 active:scale-[0.98]"
               >
                 Start free
-              </Link>
-              <a href="#how" className="px-2 py-4 font-semibold text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
-                See how it works
+              </CtaLink>
+              <a href="#updates" className="px-2 py-4 font-semibold text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
+                Get updates
               </a>
             </div>
             <p className="mt-4 text-sm text-ink/60">First 5 invoices free. No card needed.</p>
@@ -86,13 +106,21 @@ export default function Home() {
                   </li>
                 ))}
               </ul>
-              <Link
+              <CtaLink
                 href="/login"
                 className="mt-8 block rounded-full bg-white py-4 text-center font-semibold text-ink transition hover:bg-cream active:scale-[0.98]"
               >
                 Start free
-              </Link>
+              </CtaLink>
             </div>
+          </div>
+        </section>
+
+        <section id="updates" className="scroll-mt-6 border-y border-ink/5 bg-brand/5 py-16">
+          <div className="mx-auto max-w-5xl px-5">
+            <h2 className="text-3xl font-extrabold tracking-tight">Get updates on GST invoices and new features</h2>
+            <p className="mt-2 max-w-xl text-ink/70">One email when something new is ready. No spam.</p>
+            <WaitlistForm contact={contact} />
           </div>
         </section>
 
@@ -122,7 +150,8 @@ export default function Home() {
             <Link href="/privacy" className="hover:text-ink">Privacy</Link>
           </nav>
         </div>
-        <p className="mt-6">© {new Date().getFullYear()} VoiceBill</p>
+        <p className="mt-6">We use Microsoft Clarity to understand how the site is used. It records anonymised sessions.</p>
+        <p className="mt-2">© {new Date().getFullYear()} VoiceBill</p>
       </footer>
     </>
   );

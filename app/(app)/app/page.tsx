@@ -5,6 +5,7 @@ import { supabaseBrowser, type Profile } from "@/lib/supabase";
 import type { Draft } from "@/lib/extract";
 import DraftForm, { toInvoiceInput } from "@/components/DraftForm";
 import Recorder from "@/components/Recorder";
+import { track } from "@/components/Clarity";
 
 const EXAMPLES = ["invoice Sharma 3 hours tuition Rs 1500 UPI", "Sharma ko March ke 8 sessions ka bill, 500 per session"];
 
@@ -63,6 +64,7 @@ export default function NewInvoice() {
       const res = await fetch("/api/invoices", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ invoice: toInvoiceInput(d), raw_input: text }) });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || "Couldn't save the invoice. Try again.");
+      if (json.first) track("first_invoice");
       router.push(`/invoices/${json.id}`);
     } catch (e) {
       setSaveErr(e instanceof Error ? e.message : "Couldn't save the invoice. Try again.");
