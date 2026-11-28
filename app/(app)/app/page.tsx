@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { supabaseBrowser, type Profile } from "@/lib/supabase";
 import type { Draft } from "@/lib/extract";
-import DraftForm from "@/components/DraftForm";
+import DraftForm, { toInvoiceInput } from "@/components/DraftForm";
 
 const EXAMPLES = ["invoice Sharma 3 hours tuition Rs 1500 UPI", "Sharma ko March ke 8 sessions ka bill, 500 per session"];
 
@@ -14,7 +15,9 @@ export default function NewInvoice() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ kind: "hint" | "error"; text: string } | null>(null);
   const [draft, setDraft] = useState<{ d: Draft; id: number } | null>(null);
-  const [created, setCreated] = useState(false);
+  const router = useRouter();
+  const [saving, setSaving] = useState(false);
+  const [saveErr, setSaveErr] = useState("");
   const draftRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -33,7 +36,7 @@ export default function NewInvoice() {
 
   async function extract() {
     setMsg(null);
-    setCreated(false);
+    setSaveErr("");
     if (text.trim().length < 3) return setMsg({ kind: "hint", text: "Say who it's for, what, and how much. For example: “Sharma 8 sessions 500 each”." });
     setBusy(true);
     try {
@@ -49,6 +52,20 @@ export default function NewInvoice() {
       setMsg({ kind: "error", text: e instanceof Error ? e.message : "Something went wrong. Try again." });
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function create(d: Draft) {
+    setSaving(true);
+    setSaveErr("");
+    try {
+      const res = await fetch("/api/invoices", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ invoice: toInvoiceInput(d), raw_input: text }) });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || "Couldn't save the invoice. Try again.");
+      router.push(`/invoices/${json.id}`);
+    } catch (e) {
+      setSaveErr(e instanceof Error ? e.message : "Couldn't save the invoice. Try again.");
+      setSaving(false);
     }
   }
 
@@ -82,8 +99,7 @@ export default function NewInvoice() {
 
       {draft && biz && (
         <div ref={draftRef} className="scroll-mt-4">
-          <DraftForm key={draft.id} biz={biz} initial={draft.d} onCreate={() => setCreated(true)} />
-          {created && <p className="mt-3 rounded-xl bg-saffron/15 p-3 text-sm text-amber-900">Draft is complete. Saving and the PDF arrive in step 5.</p>}
+          <DraftForm key={draft.id} biz={biz} initial={draft.d} onCreate={create} busy={saving} error={saveErr} />
         </div>
       )}
     </main>

@@ -9,9 +9,21 @@ type Biz = Pick<Profile, "custom_fields" | "std_fields">;
 const input = (bad: boolean) =>
   `w-full rounded-xl border bg-white px-3 py-2.5 text-base outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 ${bad ? "border-red-500 bg-red-50/60" : "border-ink/15"}`;
 
+/** The fields the server stores (no AI hints, no totals). */
+export const toInvoiceInput = (d: Draft) => ({
+  customer: d.customer?.trim() ?? "",
+  items: d.items.map((it) => ({ description: it.description.trim(), qty: it.qty, rate: it.rate })),
+  custom_values: d.custom_values,
+  payment_mode: d.payment_mode,
+  notes: d.notes?.trim() || null,
+  due_date: d.due_date,
+});
+
 const num = (s: string) => (s.trim() === "" ? null : Number(s.replace(/[,₹\s]/g, "")));
 
-export default function DraftForm({ biz, initial, onCreate, busy }: { biz: Biz; initial: Draft; onCreate: (d: Draft) => void; busy?: boolean }) {
+export default function DraftForm({ biz, initial, onCreate, busy, error, submitLabel = "Create invoice" }: {
+  biz: Biz; initial: Draft; onCreate: (d: Draft) => void; busy?: boolean; error?: string; submitLabel?: string;
+}) {
   const [d, setD] = useState<Draft>(initial);
   const missing = missingFields(biz, d);
   const total = invoiceTotal(d.items);
@@ -110,8 +122,9 @@ export default function DraftForm({ biz, initial, onCreate, busy }: { biz: Biz; 
       {missing.length > 0 && (
         <p className="mt-4 text-sm text-red-700"><b>Still needed:</b> {missing.join(", ")}</p>
       )}
+      <p role="alert" aria-live="polite" className="mt-3 text-sm text-red-600 empty:hidden">{error}</p>
       <button type="submit" disabled={missing.length > 0 || busy} className="mt-5 w-full rounded-full bg-ink py-4 font-semibold text-white transition disabled:opacity-35">
-        {busy ? "Creating…" : `Create invoice · ${formatINR(total)}`}
+        {busy ? "Saving…" : `${submitLabel} · ${formatINR(total)}`}
       </button>
     </form>
   );

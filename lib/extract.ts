@@ -148,3 +148,14 @@ export function missingFields(b: Pick<Biz, "custom_fields">, d: Draft): string[]
   for (const f of b.custom_fields) if (f.required && !d.custom_values[f.key]?.toString().trim()) m.push(f.label);
   return m;
 }
+
+/** What the client sends to save or edit an invoice. Totals are never trusted from the client. */
+export const InvoiceBody = z.object({
+  customer: z.string().trim().min(1).max(120),
+  items: z.array(z.object({ description: z.string().trim().min(1).max(200), qty: z.number().positive().max(1e6), rate: z.number().positive().max(1e9) })).min(1).max(50),
+  custom_values: z.record(z.string(), z.string().max(200).nullable()),
+  payment_mode: z.string().max(40).nullable(),
+  notes: z.string().max(500).nullable(),
+  due_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
+});
+export type InvoiceInput = z.infer<typeof InvoiceBody>;
