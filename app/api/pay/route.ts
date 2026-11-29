@@ -12,6 +12,10 @@ export async function POST(req: Request) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return Response.redirect(`${site}/login`, 303);
 
+  if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
+    console.error("pay failed: RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET not set");
+    return back(`upgrade=error&reason=${encodeURIComponent("Payment keys are not set up on the server")}`);
+  }
   const form = await req.formData().catch(() => null);
   const planId = String(form?.get("plan") ?? "monthly") as PlanId;
   const plan = PLANS[planId];
@@ -37,11 +41,15 @@ export async function POST(req: Request) {
       signal: AbortSignal.timeout(15_000),
     });
     const json = (await res.json().catch(() => ({}))) as { short_url?: string; error?: { description?: string } };
-    if (!res.ok || !json.short_url) throw new Error(`razorpay ${res.status}: ${json.error?.description ?? "no short_url"}`);
+    if (!res.ok || !json.short_url) {
+      const why = json.error?.description ?? "no payment link returned";
+      console.error(`pay failed: razorpay ${res.status}: ${why}`);
+      return back(`upgrade=error&reason=${encodeURIComponent(`Razorpay ${res.status}: ${why}`.slice(0, 160))}`);
+    }
     return Response.redirect(json.short_url, 303);
   } catch (e) {
     console.error("pay failed:", e instanceof Error ? e.message : e);
-    return back("upgrade=error");
+    return back(`upgrade=error&reason=${encodeURIComponent("Couldn't reach Razorpay")}`);
   }
 }
 

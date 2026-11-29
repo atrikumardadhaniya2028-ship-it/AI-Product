@@ -38,7 +38,10 @@ export default function NewInvoice() {
     const params = new URLSearchParams(location.search);
     const upgrade = params.get("upgrade");
     if (upgrade) history.replaceState(null, "", "/app");
-    if (upgrade === "error") setNotice({ kind: "error", text: "Couldn't start the payment. Try again in a minute." });
+    if (upgrade === "error") {
+      const reason = params.get("reason");
+      setNotice({ kind: "error", text: `Couldn't start the payment.${reason ? ` (${reason.slice(0, 160)})` : ""} Try again in a minute.` });
+    }
     const status = params.get("razorpay_payment_link_status");
     if (upgrade === "done" && status !== "paid" && status !== "unknown") setNotice({ kind: "error", text: "The payment wasn't completed. You haven't been charged." });
     if (upgrade === "done" && (status === "paid" || status === "unknown")) {
