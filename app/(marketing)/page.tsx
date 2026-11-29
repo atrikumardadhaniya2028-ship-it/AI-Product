@@ -159,8 +159,7 @@ export default function Home() {
             <Link href="/privacy" className="hover:text-ink">Privacy</Link>
           </nav>
         </div>
-        <p className="mt-6">We use Microsoft Clarity to understand how the site is used. It records anonymised sessions.</p>
-        <p className="mt-2">© {new Date().getFullYear()} Dynex</p>
+        <p className="mt-6">© {new Date().getFullYear()} Dynex</p>
       </footer>
     </>
   );
