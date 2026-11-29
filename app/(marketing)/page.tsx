@@ -167,7 +167,7 @@ export default function Home() {
           Dynex turns a voice note or a quick text into a branded PDF invoice with a UPI QR, for freelancers, tutors,
           photographers and small shops in India.
         </p>
-        <p className="mt-2">© {new Date().getFullYear()} Dynex · Atrikumar Dadhaniya, Vadodara</p>
+        <p className="mt-2">© {new Date().getFullYear()} Dynex</p>
       </footer>
     </>
   );
