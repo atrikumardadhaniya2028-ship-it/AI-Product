@@ -1,7 +1,7 @@
 import { supabaseAdmin, supabaseServer, type Profile } from "@/lib/supabase";
 import { InvoiceBody, missingFields } from "@/lib/extract";
 import { invoiceTotal } from "@/lib/money";
-import { claimInvoiceSlot, quota, refundCredit } from "@/lib/quota";
+import { claimInvoiceSlot, monthStartIST, quota, refundCredit } from "@/lib/quota";
 
 export async function POST(req: Request) {
   const supabase = await supabaseServer();
@@ -43,10 +43,16 @@ export async function POST(req: Request) {
   return Response.json({ id: data.id, number, first: number === 1 });
 }
 
-/** The signed-in user's plan and how many free invoices are left, for the upgrade card. */
+/** The signed-in user's plan, free invoices left, and invoice counts (for /app and /settings). */
 export async function GET() {
   const supabase = await supabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return Response.json({ error: "Please sign in again." }, { status: 401 });
-  return Response.json(await quota(user.id));
+  const db = supabaseAdmin();
+  const [q, { count: total }, { count: thisMonth }] = await Promise.all([
+    quota(user.id),
+    db.from("invoices").select("id", { count: "exact", head: true }).eq("user_id", user.id),
+    db.from("invoices").select("id", { count: "exact", head: true }).eq("user_id", user.id).gte("created_at", monthStartIST()),
+  ]);
+  return Response.json({ ...q, total: total ?? 0, this_month: thisMonth ?? 0 });
 }

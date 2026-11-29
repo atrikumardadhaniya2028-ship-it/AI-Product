@@ -10,7 +10,7 @@ export const PLANS = {
 export type PlanId = keyof typeof PLANS;
 
 /** First moment of the current month in India, as an ISO timestamp. */
-function monthStartIST() {
+export function monthStartIST() {
   const ym = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }).slice(0, 7);
   return new Date(`${ym}-01T00:00:00+05:30`).toISOString();
 }

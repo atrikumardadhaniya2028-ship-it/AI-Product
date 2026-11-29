@@ -8,6 +8,7 @@ import StepBrand from "@/components/onboarding/StepBrand";
 import StepFields, { validateFields } from "@/components/onboarding/StepFields";
 import { patchFor, type Draft } from "@/components/onboarding/ui";
 import SignOut from "@/components/SignOut";
+import PlanSummary from "@/components/PlanSummary";
 
 const sections = [
   { title: "Business", C: StepBusiness },
@@ -63,6 +64,8 @@ export default function Settings() {
     <main className="pb-24">
       <h1 className="text-2xl font-extrabold tracking-tight">Settings</h1>
       <p className="mt-1 text-ink/60">Changes apply to new invoices.</p>
+
+      <PlanSummary />
 
       {sections.map(({ title, C }) => (
         <section key={title} className="mt-6 rounded-3xl bg-white/70 p-5 shadow-sm">

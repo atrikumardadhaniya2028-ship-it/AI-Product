@@ -11,7 +11,7 @@ const OPTIONS = [
   { id: "yearly", price: "₹799", title: "Pro · 1 year", note: "Unlimited. About 2 months free.", tag: "Best value" },
 ] as const;
 
-function Plans() {
+export function Plans() {
   return (
     <div className="rounded-3xl bg-ink p-5 text-white shadow-xl shadow-ink/20">
       <ul className="space-y-2.5">
