@@ -26,7 +26,7 @@ export default function EmailLogin() {
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)} className="mt-6 w-full text-center text-sm text-ink/55 underline underline-offset-4">
-        Have a test account? Sign in with email
+        Sign in with email
       </button>
     );
   }
