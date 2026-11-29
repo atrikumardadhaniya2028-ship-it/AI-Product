@@ -159,7 +159,11 @@ export default function Home() {
             <Link href="/privacy" className="hover:text-ink">Privacy</Link>
           </nav>
         </div>
-        <p className="mt-6">© {new Date().getFullYear()} Dynex</p>
+        <p className="mt-6 max-w-xl leading-relaxed">
+          Dynex turns a voice note or a quick text into a branded PDF invoice with a UPI QR, for freelancers, tutors,
+          photographers and small shops in India.
+        </p>
+        <p className="mt-2">© {new Date().getFullYear()} Dynex</p>
       </footer>
     </>
   );
