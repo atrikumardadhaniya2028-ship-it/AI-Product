@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Logo from "@/components/Logo";
+import { BUSINESS } from "@/lib/business";
 
 export const metadata: Metadata = {
   title: "Privacy | Dynex",
@@ -15,7 +16,7 @@ export default function Privacy() {
     <main className="mx-auto max-w-2xl px-5 py-6 pb-16 leading-relaxed">
       <Link href="/"><Logo /></Link>
       <h1 className="mt-10 text-3xl font-extrabold tracking-tight">Privacy</h1>
-      <p className="mt-2 text-sm text-ink/55">Last updated 28 November 2026</p>
+      <p className="mt-2 text-sm text-ink/55">Last updated {BUSINESS.updated}</p>
 
       <h2 className="mt-8 text-xl font-bold">What we collect</h2>
       <ul className="mt-3 list-disc space-y-2 pl-5 text-ink/80">
@@ -36,6 +37,9 @@ export default function Privacy() {
 
       <h2 className="mt-8 text-xl font-bold">Deleting your data</h2>
       <p className="mt-3 text-ink/80">Email {mail} from the address you signed in with and ask us to delete your account. We&apos;ll delete your profile, invoices and logo within 30 days and confirm by email. To leave the waitlist, email us from that address.</p>
+
+      <h2 className="mt-8 text-xl font-bold">Who we are</h2>
+      <p className="mt-3 text-ink/80">Dynex is operated by {BUSINESS.owner} ({BUSINESS.type.toLowerCase()}), {BUSINESS.address}. Phone <a href={BUSINESS.phoneHref} className="underline">{BUSINESS.phone}</a>.</p>
     </main>
   );
 }

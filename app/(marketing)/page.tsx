@@ -154,16 +154,20 @@ export default function Home() {
       <footer className="mx-auto max-w-5xl px-5 py-10 text-sm text-ink/60">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Logo />
-          <nav className="flex gap-5">
-            {contact && <a href={`mailto:${contact}`} className="hover:text-ink">{contact}</a>}
-            <Link href="/privacy" className="hover:text-ink">Privacy</Link>
-          </nav>
+          {contact && <a href={`mailto:${contact}`} className="hover:text-ink">{contact}</a>}
         </div>
+        <nav aria-label="Policies" className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
+          <Link href="/contact" className="hover:text-ink">Contact</Link>
+          <Link href="/terms" className="hover:text-ink">Terms</Link>
+          <Link href="/refunds" className="hover:text-ink">Refunds &amp; Cancellation</Link>
+          <Link href="/shipping" className="hover:text-ink">Shipping &amp; Delivery</Link>
+          <Link href="/privacy" className="hover:text-ink">Privacy</Link>
+        </nav>
         <p className="mt-6 max-w-xl leading-relaxed">
           Dynex turns a voice note or a quick text into a branded PDF invoice with a UPI QR, for freelancers, tutors,
           photographers and small shops in India.
         </p>
-        <p className="mt-2">© {new Date().getFullYear()} Dynex</p>
+        <p className="mt-2">© {new Date().getFullYear()} Dynex · Atrikumar Dadhaniya, Vadodara</p>
       </footer>
     </>
   );
